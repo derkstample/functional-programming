@@ -24,16 +24,17 @@ source-repository head
 
 library
   exposed-modules:
-      DailyEight
-      DailyFive
-      DailyFour
-      DailyNine
       DailyOne
-      DailySeven
-      DailySix
-      DailyTen
-      DailyThree
       DailyTwo
+      DailyThree
+      DailyFour
+      DailyFive
+      DailySix
+      DailySeven
+      DailyEight
+      DailyNine
+      DailyTen
+      DailyEleven
       Lib
   other-modules:
       Paths_DailyHaskell
@@ -113,16 +114,17 @@ test-suite DailyHaskell-test
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
-      DailyEightSpec
-      DailyFiveSpec
-      DailyFourSpec
-      DailyNineSpec
       DailyOneSpec
-      DailySevenSpec
-      DailySixSpec
-      DailyTenSpec
-      DailyThreeSpec
       DailyTwoSpec
+      DailyThreeSpec
+      DailyFourSpec
+      DailyFiveSpec
+      DailySixSpec
+      DailySevenSpec
+      DailyEightSpec
+      DailyNineSpec
+      DailyTenSpec
+      DailyElevenSpec
       Paths_DailyHaskell
   hs-source-dirs:
       test
