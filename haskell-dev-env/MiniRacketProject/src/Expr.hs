@@ -31,7 +31,8 @@ data Expr =
     | NotExpr Expr   
     | MathExpr MathOp [Expr] 
     | CompExpr CompOp Expr Expr
-    | VarExpr String 
+    | VarExpr String
+    | NegateExpr Expr
     | LiteralExpr Value
     | IfExpr Expr Expr Expr
     | LetExpr String Expr Expr

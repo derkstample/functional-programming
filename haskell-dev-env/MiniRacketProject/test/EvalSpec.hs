@@ -97,16 +97,18 @@ spec = do
         it "evaluates (or (and true true (or false) false) true)" $
             evalString "(or (and true true (or false) false) true)" `shouldBe` Right (BoolValue True)
     
-    -- describe "Part 2 eval if expr: " $ do
-    --     it "evaluates if expr: if true 1 2" $
-    --         evalString "(if true 1 2)" `shouldBe` Right (IntValue 1)
-    --     it "evaluates if expr: if false 1 2" $
-    --         evalString "(if false 1 2)" `shouldBe` Right (IntValue 2)
-    --     it "evaluates if expr: if (or true false) (and true false) (or true false)" $
-    --         evalString "(if (or true false) (and true false) (or true false))" `shouldBe` Right (BoolValue False)
+    describe "Part 2 eval if expr: " $ do
+        it "evaluates if expr: if true 1 2" $
+            evalString "(if true 1 2)" `shouldBe` Right (IntValue 1)
+        it "evaluates if expr: if false 1 2" $
+            evalString "(if false 1 2)" `shouldBe` Right (IntValue 2)
+        it "evaluates if expr: if (or true false) (and true false) (or true false)" $
+            evalString "(if (or true false) (and true false) (or true false))" `shouldBe` Right (BoolValue False)
 
-    -- describe "Part 2: eval let expr" $ do
-    --     it "evaluates let expr: let (x 5) 5" $
-    --         evalString "(let (x 5) 5)" `shouldBe` Right (IntValue 5)
-    --     it "evaluates let expr: let (x (+ 1 5)) (if (< 10 2) true false))" $
-    --         evalString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (BoolValue False)
+    describe "Part 2: eval let expr" $ do
+        it "evaluates let expr: let (x 5) 5" $
+            evalString "(let (x 5) 5)" `shouldBe` Right (IntValue 5)
+        it "evaluates let expr: let (x (+ 1 5)) (if (< 10 2) true false))" $
+            evalString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (BoolValue False)
+        it "evaluates let expr: let (x 2) (if (>= x 0) (+ x 40) 0))" $
+            evalString "(let (x 2) (if (>= x 0) (+ x 40) 0)))" `shouldBe` Right (IntValue 42)

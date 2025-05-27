@@ -101,25 +101,26 @@ spec = do
         it "parses (or (and true true (or false) false) true)" $
             parseString "(or (and true true (or false) false) true)" `shouldBe` Right (BoolExpr Or [BoolExpr And [LiteralExpr (BoolValue True),LiteralExpr (BoolValue True),BoolExpr Or [LiteralExpr (BoolValue False)],LiteralExpr (BoolValue False)],LiteralExpr (BoolValue True)],"")
 
-    -- describe "Part 2: parse var expr" $ do
-    --    it "parses var expr: x" $
-    --        parseString "(x)" `shouldBe` Right (VarExpr "x","")
-    --     it "parses var expr: test" $
-    --         parseString "(test)" `shouldBe` Right (VarExpr "test","")
-    --     it "parses var expr: name123" $
-    --         parseString "(name123)" `shouldBe` Right (VarExpr "name123","")
+    describe "Part 2: parse var expr" $ do
+        it "parses var expr: x" $
+            parseString "(x)" `shouldBe` Right (VarExpr "x","")
+        it "parses var expr: test" $
+            parseString "(test)" `shouldBe` Right (VarExpr "test","")
+        it "parses var expr: name123" $
+            parseString "(name123)" `shouldBe` Right (VarExpr "name123","")
 
-    -- describe "Part 2: parse if expr" $ do
-    --     it "parses if expr: if true 1 2" $
-    --         parseString "(if true 1 2)" `shouldBe` Right (IfExpr (LiteralExpr (BoolValue True)) (LiteralExpr (IntValue 1)) (LiteralExpr (IntValue 2)),"")
-    --     it "parses if expr: if false 1 2" $
-    --         parseString "(if false 1 2)" `shouldBe` Right (IfExpr (LiteralExpr (BoolValue False)) (LiteralExpr (IntValue 1)) (LiteralExpr (IntValue 2)),"")
-    --     it "parses if expr: if (or true false) (and true false) (or true false)" $
-    --         parseString "(if (or true false) (and true false) (or true false))" `shouldBe` Right (IfExpr (BoolExpr Or [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]) (BoolExpr And [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]) (BoolExpr Or [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]),"")
+    describe "Part 2: parse if expr" $ do
+        it "parses if expr: if true 1 2" $
+            parseString "(if true 1 2)" `shouldBe` Right (IfExpr (LiteralExpr (BoolValue True)) (LiteralExpr (IntValue 1)) (LiteralExpr (IntValue 2)),"")
+        it "parses if expr: if false 1 2" $
+            parseString "(if false 1 2)" `shouldBe` Right (IfExpr (LiteralExpr (BoolValue False)) (LiteralExpr (IntValue 1)) (LiteralExpr (IntValue 2)),"")
+        it "parses if expr: if (or true false) (and true false) (or true false)" $
+            parseString "(if (or true false) (and true false) (or true false))" `shouldBe` Right (IfExpr (BoolExpr Or [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]) (BoolExpr And [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]) (BoolExpr Or [LiteralExpr (BoolValue True),LiteralExpr (BoolValue False)]),"")
 
-    -- describe "Part 2: parse let expr" $ do
-    --     it "parses let expr: let (x 5) 5" $
-    --         parseString "(let (x 5) 5)" `shouldBe` Right (LetExpr "x" (LiteralExpr (IntValue 5)) (LiteralExpr (IntValue 5)),"")
-    --     it "parses let expr: let (x (+ 1 5)) (if (< 10 2) true false))" $
-    --         parseString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (LetExpr "x" (MathExpr Add [LiteralExpr (IntValue 1),LiteralExpr (IntValue 5)]) (IfExpr (CompExpr Lt (LiteralExpr (IntValue 10)) (LiteralExpr (IntValue 2))) (LiteralExpr (BoolValue True)) (LiteralExpr (BoolValue False))),")")
-
+    describe "Part 2: parse let expr" $ do
+        it "parses let expr: let (x 5) 5" $
+            parseString "(let (x 5) 5)" `shouldBe` Right (LetExpr "x" (LiteralExpr (IntValue 5)) (LiteralExpr (IntValue 5)),"")
+        it "parses let expr: let (x (+ 1 5)) (if (< 10 2) true false))" $
+            parseString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (LetExpr "x" (MathExpr Add [LiteralExpr (IntValue 1),LiteralExpr (IntValue 5)]) (IfExpr (CompExpr Lt (LiteralExpr (IntValue 10)) (LiteralExpr (IntValue 2))) (LiteralExpr (BoolValue True)) (LiteralExpr (BoolValue False))),")")
+        it "parses let expr: let (x 2) (if (>= x 0) (+ x 40) 0))" $
+            parseString "(let (x 2) (if (>= x 0) (+ x 40) 0)))" `shouldBe` Right (LetExpr "x" (LiteralExpr (IntValue 2)) (IfExpr (CompExpr Ge (VarExpr "x") (LiteralExpr (IntValue 0))) (MathExpr Add [VarExpr "x",LiteralExpr (IntValue 40)]) (LiteralExpr (IntValue 0))),")")

@@ -53,7 +53,7 @@ literalExpr = do
 
 
 keywordList :: [String]
-keywordList = ["false", "true", "not", "and", "or", "div", "mod", "equal?"]
+keywordList = ["false", "true", "not", "and", "or", "div", "mod", "equal?", "if","let"]
 
 -- try to parse a keyword, otherwise it is a variable, this can be
 -- used to check if the identifier we see (i.e., variable name) is
@@ -108,17 +108,19 @@ parseParens p = do
     return e
 
 -- the main parsing function which alternates between all
--- the options you have for possible expressions
+-- the options for possible expressions
 parseExpr :: Parser Expr
 parseExpr = do
-    literalExpr -- the order of these evaluations might matter?? Idk, I just used the order given in part 2's instructions
+    parseAtom
     <|> parseParens notExpr
     <|> parseParens boolExpr
     <|> parseParens mathExpr
+    <|> parseParens ifExpr
+    <|> parseParens letExpr
     <|> parseParens parseExpr
     <|> parseParens compExpr
     <|> parseParens pairExpr
-    <|> parseParens consExpr 
+    <|> parseParens consExpr
 
 -- a helper function for testing parsing
 --   To use simply type:
@@ -130,45 +132,56 @@ parseString str = do
 
 
 
--- TODO: Part 2 stuff
-
 -- Beginning of additions to MiniRacketParser.hs for Part 2 of the
 --   MiniRacketProject
 
--- TODO: add the additional kinds of things that can be an atom:
 --   an atom is either a var, a literal, or a negated atom
 parseAtom :: Parser Expr
 parseAtom = do
     literalExpr
+    <|> varExpr
+    <|> negateAtom
 
--- TODO: Implement negateAtom
 -- negate an atom, we actually only have one choice here. Our
 -- parsing already correctly handles negative numbers, and we
 -- cannot have negative boolean values. This leaves variables, 
 -- and for this we build a NegateExpr around the VarExpr.
 negateAtom :: Parser Expr
-negateAtom = failParse "not implemented"
+negateAtom = do 
+    symbol "-"
+    NegateExpr <$> varExpr
 
--- TODO: Implement varExpr
 -- parse a var expression, here we need to make sure that
 -- the identifier is *not* a keyword before accepting it
 -- i.e., we fail the parse if it is     
 varExpr :: Parser Expr
-varExpr = failParse "not implemented"
+varExpr = do
+    name <- identifier
+    if name `elem` keywordList -- use the same rules as parseKeyword, except not elem
+    then failParse $ "keyword " ++ name ++ " cannot be used as a variable"
+    else return (VarExpr name)
 
--- TODO: Implement ifExpr
 -- parse an if-expression, which begins with the keyword if,
 -- and is followed by three expressions
 ifExpr :: Parser Expr
-ifExpr = failParse "not implemented"
+ifExpr = do
+    parseKeyword "if"
+    condExpr <- parseExpr -- need to parse the three expressions first
+    thenExpr <- parseExpr
+    elseExpr <- parseExpr
+    return (IfExpr condExpr thenExpr elseExpr)
 
--- TODO: Implement let expressions  
 -- a let expression begins with the keyword let, followed by
 -- left parenthesis, then an identifier for the name 
 -- to be bound, an expression to bind to that name, and a right
 -- parenthesis, and then the body of the let expression
 letExpr :: Parser Expr
-letExpr = failParse "not implemented"
-
--- TODO: Add any newly added kinds of expression to be parsed here
+letExpr = do
+    parseKeyword "let" -- this part is pretty straightforward, just follow the instructions
+    symbol "("
+    varName <- identifier
+    varExpr <- parseExpr
+    symbol ")"
+    bodyExpr <- parseExpr
+    return (LetExpr varName varExpr bodyExpr)
 

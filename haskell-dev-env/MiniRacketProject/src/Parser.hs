@@ -209,7 +209,7 @@ oneOrMore = kleenePlus
 ident :: Parser String 
 ident = do
     x <- lower
-    xs <- zeroOrMore (satisfies (\c -> isAlphaNum c || c `elem` ("?-!*/" :: [Char])))
+    xs <- zeroOrMore (satisfies (\c -> isAlphaNum c || c `elem` ("?-!*/<>=+_" :: [Char])))
     return (x:xs)
 -- parse ident "abc def"
 

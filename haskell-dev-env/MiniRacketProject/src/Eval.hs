@@ -293,12 +293,12 @@ evalExpr =
     evalLiteral
     <|>
     evalPairExpr
-    -- <|>
-    --evalVar
-    -- <|>
-    --evalLetExpr
-    -- <|>
-    -- evalIfExpr -- TODO: this part
+    <|>
+    evalVar
+    <|>
+    evalLetExpr
+    <|>
+    evalIfExpr
 
 -- parses the string then evaluates it
 parseAndEval :: String -> Either ErrorType (Value, (ValueEnv, Expr))
@@ -322,16 +322,21 @@ evalString = getValue . parseAndEval
 
 -- Beginning of additions to Eval.hs for Part 2 of the MiniRacketProject
 
--- TODO: Add this to your Eval.hs file
 -- Evaluate a let expression. This requires evaluating the
 -- argument to the identifier. Once that is evaluated, we
 -- bind the value to the name in a new environment, then
 -- we evaluated the body with this new environment
 evalLetExpr :: Evaluator Value
 evalLetExpr = do
-    evalNotImplemented
+    (env, LetExpr varName varExpr bodyExpr) <- next -- get the env, do the thing
+    case eval evalExpr (env, varExpr) of -- eval the varExpr first
+        Right (varValue, _) -> do -- if we get a value, bind it to the varName
+            let newEnv = (varName, varValue) : env -- new environment that appends the var value
+            case getValue $ eval evalExpr (newEnv, bodyExpr) of -- now eval the body of the let statement
+                Right val -> return val -- we get a value or an error
+                Left msg -> evalError msg
+        Left msg -> evalError msg
 
--- TODO: Implement evalIfExpr
 -- Evaluate an if expression, this requires evaluating
 -- the first expression in the if, which is the predicate (boolean value).
 -- Only until this returns a value should you evaluate one
@@ -340,15 +345,28 @@ evalLetExpr = do
 -- and the 3rd expression if the test case returns false
 evalIfExpr :: Evaluator Value
 evalIfExpr = do
-    evalNotImplemented
+    (env, IfExpr condExpr thenExpr elseExpr) <- next -- extract environment and make sure we're looking at an IfExpr
+    case eval evalExpr (env, condExpr) of -- eval predicate
+        Right (BoolValue True, _) -> do -- then
+            case getValue $ eval evalExpr (env, thenExpr) of
+                Right val -> return val
+                Left msg -> evalError msg
+        Right (BoolValue False, _) -> do -- else
+            case getValue $ eval evalExpr (env, elseExpr) of
+                Right val -> return val
+                Left msg -> evalError msg
+        Right (val, _) -> typeError $ "if predicate must be a boolean, got " ++ show val
+        Left msg -> evalError msg
 
--- TODO: implement evaluating a Var
 -- Evaluate a Var, this requires looking up the symbol
 -- in the current environment. If it's there, we return
 -- the value. If it's not, we generate a NoSymbol error
 -- via: noSymbol $ "symbol " ++ name ++ " not found"
 evalVar :: Evaluator Value
 evalVar = do 
-    evalNotImplemented
+    (env, VarExpr name) <- next -- extract environment, get the expression with the var name
+    case Environment.lookup name env of -- lookup function comes in handy!
+        Just val -> return val -- just return the value (int or bool) if one is stored
+        Nothing -> noSymbol $ "symbol " ++ name ++ " not found" -- name not found
 
 -- End of additions to Eval.hs for Part 2 of the MiniRacketProject
