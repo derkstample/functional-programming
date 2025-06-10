@@ -112,3 +112,28 @@ spec = do
             evalString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (BoolValue False)
         it "evaluates let expr: let (x 2) (if (>= x 0) (+ x 40) 0))" $
             evalString "(let (x 2) (if (>= x 0) (+ x 40) 0)))" `shouldBe` Right (IntValue 42)
+
+    describe "Part 3: eval lambda expr" $ do
+        it "evaluates a simple lambda: (lambda (x) (+ x 1))" $
+            evalString "(lambda (x) (+ x 1))" `shouldSatisfy` isClosure
+        it "evaluates a multi-argument lambda: (lambda (x y) (+ x y))" $
+            evalString "(lambda (x y) (+ x y))" `shouldSatisfy` isClosure
+        it "evaluates a zero-argument lambda: (lambda () 10)" $
+            evalString "(lambda () 10)" `shouldBe` Right (IntValue 10) -- zero arg lambda should directly evaluate to its body
+
+    describe "Part 3: eval apply expr" $ do
+        it "evaluates a simple function application: ((lambda (x) (+ x 1)) 2)" $
+            evalString "((lambda (x) (+ x 1)) 2)" `shouldBe` Right (IntValue 3)
+        it "evaluates function application with a let binding: (let (f (lambda (x) (+ x 1))) (f 2))" $
+            evalString "(let (f (lambda (x) (+ x 1))) (f 2))" `shouldBe` Right (IntValue 3)
+        it "evaluates multi-argument function application (currying): ((lambda (x) (lambda (y) (+ x y))) 5 10)" $
+            evalString "((lambda (x y) (+ x y)) 5 10)" `shouldBe` Right (IntValue 15)
+        it "evaluates recursive function (factorial): (let (fact (lambda (n) (if (equal? n 0) 1 (* n (fact (- n 1)))))) (fact 5))" $
+            evalString "(let (fact (lambda (n) (if (equal? n 0) 1 (* n (fact (- n 1)))))) (fact 5))" `shouldBe` Right (IntValue 120)
+        it "evaluates multi-argument function application with nested apply: (f (g 1) 2)" $
+            evalString "((lambda (f) (lambda (g) (f (g 1) 2))) (lambda (x y) (+ x y)) (lambda (z) (* z 3)))" `shouldBe` Right (IntValue 5)
+
+-- helper to check if the result is a ClosureValue for the lambda tests
+isClosure :: Either ErrorType Value -> Bool
+isClosure (Right (ClosureValue _ _ _ _)) = True
+isClosure _ = False

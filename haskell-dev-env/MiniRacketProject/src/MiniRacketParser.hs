@@ -53,7 +53,7 @@ literalExpr = do
 
 
 keywordList :: [String]
-keywordList = ["false", "true", "not", "and", "or", "div", "mod", "equal?", "if","let"]
+keywordList = ["false", "true", "not", "and", "or", "div", "mod", "equal?", "if","let","lambda"]
 
 -- try to parse a keyword, otherwise it is a variable, this can be
 -- used to check if the identifier we see (i.e., variable name) is
@@ -121,6 +121,8 @@ parseExpr = do
     <|> parseParens compExpr
     <|> parseParens pairExpr
     <|> parseParens consExpr
+    <|> parseParens lambdaExpr
+    <|> parseParens applyExpr
 
 -- a helper function for testing parsing
 --   To use simply type:
@@ -185,3 +187,37 @@ letExpr = do
     bodyExpr <- parseExpr
     return (LetExpr varName varExpr bodyExpr)
 
+-- Beginning of additions to MiniRacketParser.hs for Part 3 of the
+--   MiniRacketProject
+
+-- parse a lambda expression which is a lambda, argument, 
+-- and body, with proper parenthesis around it
+lambdaExpr :: Parser Expr
+lambdaExpr = do
+    parseKeyword "lambda"
+    symbol "("
+    varNames <- zeroOrMore identifier -- this lets us parse multiple (or zero) arg names
+    symbol ")"
+    bodyExpr <- parseExpr
+    return (nestedLambda varNames bodyExpr)
+
+-- helper func that turns a list of var names and body Expr into a nested LambdaExpr
+nestedLambda :: [String] -> Expr -> Expr
+nestedLambda [] body = body
+nestedLambda (x:xs) body = LambdaExpr x (nestedLambda xs body) -- simple recursive LambdaExprs
+
+-- This expression consists of a function which is being applied to 
+--   a parameter expression.
+applyExpr :: Parser Expr
+applyExpr = do
+    funcExpr <- parseExpr
+    argExprs <- zeroOrMore parseExpr -- parse multiple (or zero) arg expressions
+    return (nestedApply funcExpr argExprs)
+
+-- helper func that turns a function expression and list of arg expressions into a nested ApplyExpr
+nestedApply :: Expr -> [Expr] -> Expr
+nestedApply func [] = func
+nestedApply func (x:xs) = nestedApply (ApplyExpr func x) xs -- simple recursive ApplyExprs
+
+-- End of additions to MiniRacketParser.hs for Part 3 of the
+--   MiniRacketProject

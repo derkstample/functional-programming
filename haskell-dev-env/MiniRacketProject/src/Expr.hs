@@ -36,6 +36,8 @@ data Expr =
     | LiteralExpr Value
     | IfExpr Expr Expr Expr
     | LetExpr String Expr Expr
+    | LambdaExpr String Expr
+    | ApplyExpr Expr Expr
     | PairExpr Expr Expr 
     | EmptyExpr 
     deriving (Show, Eq)

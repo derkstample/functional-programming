@@ -124,3 +124,24 @@ spec = do
             parseString "(let (x (+ 1 5)) (if (< 10 2) true false)))" `shouldBe` Right (LetExpr "x" (MathExpr Add [LiteralExpr (IntValue 1),LiteralExpr (IntValue 5)]) (IfExpr (CompExpr Lt (LiteralExpr (IntValue 10)) (LiteralExpr (IntValue 2))) (LiteralExpr (BoolValue True)) (LiteralExpr (BoolValue False))),")")
         it "parses let expr: let (x 2) (if (>= x 0) (+ x 40) 0))" $
             parseString "(let (x 2) (if (>= x 0) (+ x 40) 0)))" `shouldBe` Right (LetExpr "x" (LiteralExpr (IntValue 2)) (IfExpr (CompExpr Ge (VarExpr "x") (LiteralExpr (IntValue 0))) (MathExpr Add [VarExpr "x",LiteralExpr (IntValue 40)]) (LiteralExpr (IntValue 0))),")")
+
+    describe "Part 3: parse lambda expr" $ do
+        it "parses lambda expr: (lambda (x) (+ x 1))" $
+            parseString "(lambda (x) (+ x 1))" `shouldBe` Right (LambdaExpr "x" (MathExpr Add [VarExpr "x", LiteralExpr (IntValue 1)]),"")
+        it "parses multi-argument lambda expr: (lambda (x y) (+ x y))" $
+            parseString "(lambda (x y) (+ x y))" `shouldBe` Right (LambdaExpr "x" (LambdaExpr "y" (MathExpr Add [VarExpr "x", VarExpr "y"])),"")
+        it "parses zero-argument lambda expr: (lambda () 10)" $
+            parseString "(lambda () 10)" `shouldBe` Right (LiteralExpr (IntValue 10),"")
+        it "parses lambda expr with nested lambda: (lambda (x) (lambda (y) (+ x y)))" $
+            parseString "(lambda (x) (lambda (y) (+ x y)))" `shouldBe` Right (LambdaExpr "x" (LambdaExpr "y" (MathExpr Add [VarExpr "x", VarExpr "y"])),"")
+
+    describe "Part 3: parse apply expr" $ do
+        it "parses apply expr: ((lambda (x) (+ x 1)) 2)" $
+            parseString "((lambda (x) (+ x 1)) 2)" `shouldBe` Right (ApplyExpr (LambdaExpr "x" (MathExpr Add [VarExpr "x", LiteralExpr (IntValue 1)])) (LiteralExpr (IntValue 2)),"")
+        it "parses apply expr with let: (let (f (lambda (x) (+ x 1))) (f 2))" $
+            parseString "(let (f (lambda (x) (+ x 1))) (f 2))" `shouldBe` Right (LetExpr "f" (LambdaExpr "x" (MathExpr Add [VarExpr "x", LiteralExpr (IntValue 1)])) (ApplyExpr (VarExpr "f") (LiteralExpr (IntValue 2))),"")
+        it "parses multi-argument apply expr: ((lambda (x) (lambda (y) (+ x y))) 5 10)" $
+            parseString "((lambda (x) (lambda (y) (+ x y))) 5 10)" `shouldBe` Right (ApplyExpr (ApplyExpr (LambdaExpr "x" (LambdaExpr "y" (MathExpr Add [VarExpr "x", VarExpr "y"]))) (LiteralExpr (IntValue 5))) (LiteralExpr (IntValue 10)),"")
+        it "parses apply expr with nested calls: (f (g 1) 2)" $
+            parseString "(f (g 1) 2)" `shouldBe` Right (ApplyExpr (ApplyExpr (VarExpr "f") (ApplyExpr (VarExpr "g") (LiteralExpr (IntValue 1)))) (LiteralExpr (IntValue 2)),"")
+

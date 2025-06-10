@@ -299,6 +299,10 @@ evalExpr =
     evalLetExpr
     <|>
     evalIfExpr
+    <|>
+    evalLambdaExpr
+    <|>
+    evalApplyExpr
 
 -- parses the string then evaluates it
 parseAndEval :: String -> Either ErrorType (Value, (ValueEnv, Expr))
@@ -331,7 +335,11 @@ evalLetExpr = do
     (env, LetExpr varName varExpr bodyExpr) <- next -- get the env, do the thing
     case eval evalExpr (env, varExpr) of -- eval the varExpr first
         Right (varValue, _) -> do -- if we get a value, bind it to the varName
-            let newEnv = (varName, varValue) : env -- new environment that appends the var value
+            let newVarValue = case varValue of
+                    (ClosureValue "" argName body cenv) -> ClosureValue varName argName body cenv -- if it's an anonymous lambda (funName is ""), give it its name for recursion
+                    _ -> varValue -- otherwise, no touchy (this was a sneaky thing to figure out)
+            
+            let newEnv = bindName varName newVarValue env -- new environment that appends the var value
             case getValue $ eval evalExpr (newEnv, bodyExpr) of -- now eval the body of the let statement
                 Right val -> return val -- we get a value or an error
                 Left msg -> evalError msg
@@ -370,3 +378,61 @@ evalVar = do
         Nothing -> noSymbol $ "symbol " ++ name ++ " not found" -- name not found
 
 -- End of additions to Eval.hs for Part 2 of the MiniRacketProject
+
+-- Beginning of additions to Eval.hs for Part 3 of the MiniRacketProject
+
+-- evaluate a lambda expression, which should result in a ClosureValue, 
+-- containing the function name (if there is one), formal parameter name, and body,
+-- the ClosureValue can later be used when evaluating an applyExpr. 
+-- if function is a totally anonymous function, then "" is the function name, 
+-- otherwise if it was built with a let expression, then the let name is the function name.
+evalLambdaExpr :: Evaluator Value
+evalLambdaExpr = do 
+   (env, LambdaExpr varName bodyExpr) <- next
+   -- this is an anonymous function => func name is ""
+   return (ClosureValue "" varName bodyExpr env) -- staticly bind the current env
+   
+-- This is a helper function for evaluating function application expressions
+-- callFun expects a closure and a value. Inside the closure, 
+-- we find the formal parameter name (which can then be used in the function body). This
+-- name is bound to the value in the *Closure's* environment.
+-- The body of the function is then evaluated using the Closure's environment.
+--
+-- For recursion to work, 
+-- add the function name to the closure environment also (before you
+-- evaluate the expression). This ensures that recursion will work 
+-- because if it evaluates the body, it will know that the function 
+-- already exists--this call to eval will result in a complicated value
+callFun :: Value -> Value -> Either ErrorType Value
+callFun c@(ClosureValue funName argName body cenv) argVal =
+    let env = bindName argName argVal cenv --bind formal param to actual param in the closure
+        env' = if funName == ""
+               then env
+               else bindName funName c env --bind func name to closure val so we can use recursion
+          in
+            getValue $ eval evalExpr (env', body) -- eval func body in the closure env
+callFun _ _ = error "callFun must have a closure passed to it"
+
+-- Evaluate applyExpr, which is a function call to an argument. 
+-- The first expression needs to evaluate to a closure from
+-- a lambda expression or a let binding. The second expression
+-- is is evaluated to give the resulting value to the function.
+-- with this, we then use the callFun function to evalute
+-- the function call
+evalApplyExpr :: Evaluator Value
+evalApplyExpr = do
+    (env, ApplyExpr funcExpr argExpr) <- next
+    funcVal <- (case eval evalExpr (env,funcExpr) of
+                Right (val,_) -> return val
+                Left msg -> evalError msg)
+    argVal <- (case eval evalExpr (env,argExpr) of
+                Right (val,_) -> return val
+                Left msg -> evalError msg)
+    case funcVal of
+        c@(ClosureValue _ _ _ _) -> do
+            case callFun c argVal of
+                Right result -> return result
+                Left msg -> evalError msg
+        _ -> typeError "function needs a closure!"
+
+-- End of additions to Eval.hs for Part 3 of the MiniRacketProject
